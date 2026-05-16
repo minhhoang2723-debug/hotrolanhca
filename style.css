@@ -1,0 +1,277 @@
+/* ==========================================================================
+   1. CÀI ĐẶT CHUNG & BIẾN MÀU SẮC (CSS VARIABLES)
+   ========================================================================== */
+:root {
+    --primary-color: #1a73e8;
+    --primary-hover: #1557b0;
+    --success-color: #0f9d58;
+    --warning-color: #ff6d00;
+    --danger-color: #db4437;
+    --gray-color: #6c757d;
+    --bg-body: #e8f0fe;
+    --bg-card: #f8f9fa;
+    --border-color: #e0e0e0;
+    --text-color: #3c4043;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg-body);
+    color: var(--text-color);
+    padding: 20px;
+    line-height: 1.5;
+}
+
+/* ==========================================================================
+   2. KHUNG CHỨA CHÍNH (LAYOUT & CONTAINERS)
+   ========================================================================== */
+.container {
+    max-width: 95%;
+    margin: 0 auto;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    overflow: hidden;
+    padding: 20px;
+}
+
+.login-container {
+    max-width: 450px;
+    margin: 50px auto;
+    padding: 30px;
+}
+
+.login-container h2 {
+    text-align: center;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    background: linear-gradient(135deg, var(--primary-color), #0d47a1);
+    color: white;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.header button {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+.header button:hover { background: rgba(255, 255, 255, 0.3); }
+.panel { margin-top: 20px; display: none; }
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+
+.card h3 {
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    font-size: 18px;
+    border-left: 4px solid var(--primary-color);
+    padding-left: 12px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+/* ==========================================================================
+   3. CÁC THÀNH PHẦN FORM & CÁC NÚT MÀU PHỤ TRỢ
+   ========================================================================== */
+input, select, textarea {
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    width: auto;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-color); }
+.login-container input, .login-container select { width: 100%; margin: 8px 0; }
+
+button {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+}
+button:hover { opacity: 0.9; }
+.login-container button { width: 100%; padding: 12px; font-size: 16px; font-weight: bold; margin-top: 10px; }
+
+.btn-green  { background: var(--success-color) !important; }
+.btn-orange { background: var(--warning-color) !important; }
+.btn-red    { background: var(--danger-color) !important; }
+.btn-gray   { background: var(--gray-color) !important; }
+.error { color: var(--danger-color); font-size: 13px; margin-top: 5px; text-align: center; }
+
+/* ==========================================================================
+   4. NỔI BẬT: KHU VỰC CARD THỐNG KÊ ĐÃ LÀM NỔI LÊN (STATS HIGHLIGHT)
+   ========================================================================== */
+.stats-highlight-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.stat-box-highlight {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    border: 1px solid rgba(0,0,0,0.04);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+}
+
+.stat-box-highlight:hover { transform: translateY(-3px); }
+.stat-box-highlight::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+}
+.stat-box-highlight.orange-theme::before { background: var(--warning-color); }
+.stat-box-highlight.green-theme::before { background: var(--success-color); }
+
+.stat-box-highlight .count-num {
+    font-size: 40px; font-weight: 800; line-height: 1.2; margin-bottom: 5px;
+}
+.stat-box-highlight.orange-theme .count-num { color: var(--warning-color); }
+.stat-box-highlight.green-theme .count-num { color: var(--success-color); }
+.stat-box-highlight .label-text { font-size: 14px; font-weight: 600; color: #5f6368; }
+
+/* ==========================================================================
+   5. BẢNG BIỂU THÔNG THƯỜNG VÀ ĐÓNG BĂNG CHO QUẢN LÝ
+   ========================================================================== */
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 10px; }
+th, td { border: 1px solid var(--border-color); padding: 10px 8px; text-align: left; vertical-align: middle; }
+thead tr { background: #f1f3f4; color: #3c4043; font-weight: 600; }
+tbody tr:hover { background: #f5f5f5; }
+
+/* Khung chứa: ĐÃ SỬA để hiển thị FULL danh sách, chỉ cuộn ngang, không cuộn dọc */
+.attendance-scroll-container {
+    overflow-x: auto !important;    /* CHỈ CUỘN NGANG: Cho phép kéo xem từ ngày 1 đến ngày 31 */
+    overflow-y: visible !important; /* KHÔNG CUỘN DỌC: Hiển thị tràn full toàn bộ nhân viên xuống dưới */
+    max-height: none !important;    /* XÓA BỎ KHÓA CHIỀU CAO: Bảng tự động giãn dài theo số lượng nhân sự */
+    max-width: 100%;
+    position: relative;
+}
+.attendance-table { border-collapse: separate !important; border-spacing: 0; width: max-content; table-layout: fixed; }
+.attendance-table th, .attendance-table td { padding: 6px 2px !important; font-size: 12px !important; text-align: center; }
+#attendanceHeader th { position: sticky !important; top: 0; background: var(--primary-color) !important; color: white; font-weight: 600; z-index: 10; border-bottom: 2px solid #ddd; }
+#attendanceHeader th.freeze-col, #attendanceBody td.freeze-col { position: sticky !important; display: table-cell !important; background: #ffffff !important; z-index: 5; border-right: 1px solid var(--border-color); }
+
+.col-stt   { left: 0px !important;   width: 45px;  min-width: 45px;  max-width: 45px; }
+.col-msnv  { left: 45px !important;  width: 80px;  min-width: 80px;  max-width: 80px; }
+.col-hoten { left: 125px !important; width: 140px; min-width: 140px; max-width: 140px; }
+.col-vitri { left: 265px !important; width: 120px; min-width: 120px; max-width: 120px; }
+.col-to    { left: 385px !important; width: 90px;  min-width: 90px;  max-width: 90px; }
+.col-may   { left: 475px !important; width: 100px; min-width: 100px; max-width: 100px; }
+#attendanceHeader th.freeze-last, #attendanceBody td.freeze-last { border-right: 3px solid var(--primary-color) !important; }
+#attendanceHeader th.freeze-col { z-index: 15 !important; background: var(--primary-color) !important; }
+
+.attendance-input { width: 38px !important; height: 24px !important; padding: 2px 0 !important; text-align: center; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 11px !important; }
+#attendanceBody tr:hover td.freeze-col { background-color: #f1f3f4 !important; }
+
+/* ==========================================================================
+   6. CAO CẤP: GIAO DIỆN LỊCH LƯỚI GRID ĐỐI CHIẾU MÁY TÍNH (RESPONSIVE)
+   ========================================================================== */
+.calendar-grid-box {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr); /* Ép chia cứng thành 7 cột Thứ 2 -> Chủ nhật */
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.calendar-grid-header {
+    background: #f1f3f4; color: #5f6368; font-weight: 700; text-align: center; padding: 10px 0; border-radius: 6px; font-size: 13px;
+}
+
+.calendar-grid-cell {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    min-height: 85px; /* Chiều cao tối thiểu tạo khối ô vuông lý tưởng */
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.calendar-grid-cell:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-color: var(--primary-color);
+    transform: scale(1.01);
+}
+
+.calendar-grid-cell .day-num {
+    font-size: 14px; font-weight: 700; color: #3c4043;
+}
+
+.calendar-grid-cell .day-status {
+    font-size: 11px; font-weight: 700; text-align: center; padding: 4px; border-radius: 4px; margin-top: 5px; word-break: break-word;
+}
+
+/* Các trạng thái màu sắc trên ô Lịch */
+.calendar-grid-cell.status-empty { background-color: #fafafa; }
+.calendar-grid-cell.status-ok .day-status { background-color: #e6f4ea; color: #137333; }
+.calendar-grid-cell.status-error { background-color: #fce8e6; border-color: #fad2cf; }
+.calendar-grid-cell.status-error .day-status { background-color: #fce8e6; color: #c5221f; }
+
+/* Cấu hình hiển thị tự động co nhỏ trên thiết bị di động (Mobile Responsive) */
+@media (max-width: 768px) {
+    .calendar-grid-box { gap: 4px; }
+    .calendar-grid-cell { min-height: 65px; padding: 4px; }
+    .calendar-grid-header { font-size: 11px; padding: 6px 0; }
+    .calendar-grid-cell .day-num { font-size: 11px; }
+    .calendar-grid-cell .day-status { font-size: 9px; padding: 2px; }
+}
+
+/* ==========================================================================
+   7. GIAO DIỆN KHỬ PHÈN CHỌN HÌNH THỨC (CHOICE MODAL POPUP)
+   ========================================================================== */
+.choice-popup { width: 480px !important; border-radius: 20px !important; }
+.choice-buttons-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
+
+.btn-choice {
+    display: flex; align-items: center; text-align: left; padding: 15px; border-radius: 12px; border: none; width: 100%; transition: all 0.2s;
+}
+.btn-choice:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.btn-choice .icon { font-size: 28px; margin-right: 15px; }
+.btn-choice .text-group { display: flex; flex-direction: column; color: white; }
+.btn-choice .text-group .title { font-size: 16px; font-weight: 700; }
+.btn-choice .text-group .sub { font-size: 12px; opacity: 0.8; font-weight: 400; margin-top: 2px; }
+
+.popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 25px; border-radius: 16px; z-index: 1001; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+.overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }

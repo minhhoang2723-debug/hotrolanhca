@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <!-- ĐĂNG NHẬP HỆ THỐNG -->
+    <div id="loginContainer" class="container login-container">
+        <h2>🏢 HR MANAGEMENT</h2>
+        <input type="text" id="loginUsername" placeholder="Tên đăng nhập">
+        <input type="password" id="loginPassword" placeholder="Mật khẩu">
+        <select id="roleSelect">
+            <option value="user">👤 Người dùng (Nhân viên)</option>
+            <option value="manager">👔 Quản lý</option>
+            <option value="timekeeper">⏰ Chấm công</option>
+            <option value="admin">👑 Admin</option>
+        </select>
+        <button onclick="handleLogin()">Đăng nhập</button>
+        <p id="loginError" class="error"></p>
+        <hr style="margin: 15px 0;">
+        <button onclick="showBoothUI()" style="background:#0f9d58;">👤 Người dùng đăng nhập</button>
+    </div>
+
+    <!-- CỔNG THÔNG TIN NHÂN VIÊN ĐĂNG NHẬP NHANH (BOOTH) -->
+    <div id="boothContainer" class="container" style="display:none; padding:20px;">
+        <div class="header"><h2>👤 CỔNG THÔNG TIN NHÂN VIÊN</h2><button onclick="hideBoothUI()">🔙 Quay lại</button></div>
+        <div id="boothStep1">
+            <h3>Nhập mã số nhân viên (MSNV)</h3>
+            <input type="text" id="boothMSNV" placeholder="VD: NV001">
+            <button onclick="checkEmployee()">Xác nhận cổng</button>
+            <p id="boothError" class="error"></p>
+        </div>
+        <div id="boothStep2" style="display:none;">
+            <h3>Xin chào, <span id="boothEmployeeName"></span></h3>
+            
+            <!-- KHU VỰC THỐNG KÊ ĐÃ LÀM NỔI LÊN CHO BOOTH -->
+            <div id="boothStatsHighlight" class="stats-highlight-container"></div>
+            
+            <div class="card" style="margin-top: 20px;">
+                <h4>📅 LỊCH CHẤM CÔNG THÁNG CÁ NHÂN</h4>
+                <div id="boothCalendarGrid" class="calendar-grid-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP CONTAINER CHÍNH -->
+    <div id="appContainer" style="display:none;">
+        <div class="header"><h2>👋 <span id="currentUser"></span> (<span id="currentRole"></span>)</h2><button onclick="logout()">Đăng xuất</button></div>
+        
+        <!-- MANAGER PANEL -->
+        <div id="managerPanel" class="panel">
+            <div class="card">
+                <h3>📋 YÊU CẦU CHỜ DUYỆT</h3>
+                <div class="toolbar" style="margin-bottom: 10px;">
+                    <button onclick="loadManagerData()" class="btn-green" style="background:#1a73e8;">🔄 Làm mới dữ liệu</button>
+                </div>
+                
+                <h4 style="color: #0f9d58; margin: 15px 0 10px 0;">📅 Nghỉ phép</h4>
+                <div style="overflow-x: auto; margin-bottom: 20px;">
+                    <table>
+                        <thead>
+                            <tr style="background: #0f9d58; color: white;">
+                                <th>STT</th><th>MSNV</th><th>Họ tên</th><th>Loại nghỉ</th><th>Ngày</th><th>Giờ bắt đầu</th><th>Giờ kết thúc</th><th>Lý do</th><th>Người thay thế</th><th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pendingLeaveList"></tbody>
+                    </table>
+                </div>
+                
+                <h4 style="color: #ff6d00; margin: 15px 0 10px 0;">🔄 Bù thẻ</h4>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr style="background: #ff6d00; color: white;">
+                                <th>STT</th><th>MSNV</th><th>Họ tên</th><th>Ngày bù</th><th>Giờ bù</th><th>Lý do</th><th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pendingCompensatoryList"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>⚡ CHẤM CÔNG HÀNG LOẠT</h3>
+                <div class="toolbar">
+                    <input type="date" id="batchDate" style="width: 160px;">
+                    <button onclick="batchAttendanceByDay('8C1')" class="btn-green">🎯 8C1 (Ca 1)</button>
+                    <button onclick="batchAttendanceByDay('8C2')" class="btn-orange">🎯 8C2 (Ca 2)</button>
+                    <button onclick="batchAttendanceByDay('8C3')" class="btn-red">🎯 8C3 (Ca 3)</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>📅 BẢNG CHẤM CÔNG THÁNG CỦA CẤP DƯỚI <span id="currentMonth"></span>/<span id="currentYear"></span></h3>
+                <div class="attendance-scroll-container">
+                    <table class="attendance-table">
+                        <thead><tr id="attendanceHeader"></tr></thead>
+                        <tbody id="attendanceBody"></tbody>
+                    </table>
+                </div>
+                <div class="toolbar" style="margin-top: 20px;">
+                    <button onclick="saveAllAttendance()" class="btn-green">💾 Lưu thay đổi</button>
+                    <button onclick="exportAttendanceExcel()" class="btn-orange">📥 Xuất Excel</button>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- USER PANEL (KHI NHÂN VIÊN ĐĂNG NHẬP CHÍNH THỨC) -->
+        <div id="userPanel" class="panel">
+            <!-- KHU VỰC THỐNG KÊ ĐÃ LÀM NỔI LÊN CHO USER PANEL -->
+            <div id="userStatsHighlight" class="stats-highlight-container"></div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h3>📅 LỊCH CHẤM CÔNG THÁNG CÁ NHÂN - THÁNG <span id="userMonth"></span>/<span id="userYear"></span></h3>
+                <div id="userCalendarGrid" class="calendar-grid-container"></div>
+            </div>
+            
+            <div class="card">
+                <h3>👤 Thông tin cá nhân</h3>
+                <div id="userInfo"></div>
+                <h4>Đổi mật khẩu</h4>
+                <input type="password" id="oldPassword" placeholder="Mật khẩu cũ">
+                <input type="password" id="newPassword" placeholder="Mật khẩu mới">
+                <input type="password" id="confirmPassword" placeholder="Xác nhận">
+                <button onclick="changePassword()">Đổi mật khẩu</button>
+                <p id="passwordMsg"></p>
+            </div>
+        </div>
+
+    <!-- TIMEKEEPER PANEL -->
+        <div id="timekeeperPanel" class="panel">
+            <div class="card">
+                <h3>⏰ QUẢN LÝ NHÂN SỰ - <span id="tkName"></span></h3>
+                
+                <!-- TAB 1: QUẢN LÝ DANH SÁCH NHÂN VIÊN -->
+                <div style="margin-bottom: 30px;">
+                    <h4 style="color: #1a73e8; margin-bottom: 15px;">📋 DANH SÁCH NHÂN VIÊN (CỦA TÔI)</h4>
+                    <div class="toolbar" style="margin-bottom: 15px;">
+                        <button onclick="downloadEmployeeTemplate()" class="btn-green">📥 Tải file mẫu Excel</button>
+                        <input type="file" id="uploadEmployeeFile" accept=".xlsx, .xls" style="display: none;">
+                        <button onclick="document.getElementById('uploadEmployeeFile').click()" class="btn-orange">📤 Chọn file Excel</button>
+                        <button onclick="uploadEmployeeExcel('add')" class="btn-green">➕ Thêm mới (giữ cũ)</button>
+                        <button onclick="uploadEmployeeExcel('replace')" class="btn-red">🔄 Làm mới (xóa cũ)</button>
+                        <button onclick="showAddEmployeeModal()" class="btn-green">✏️ Thêm thủ công</button>
+                        <button onclick="deleteSelectedEmployees()" class="btn-red">🗑️ Xóa chọn</button>
+                        <button onclick="deleteAllEmployees()" class="btn-red">⚠️ Xóa toàn bộ</button>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr style="background: #1a73e8; color: white;">
+                                    <th><input type="checkbox" id="selectAllCheckbox" onclick="toggleSelectAll()"></th>
+                                    <th>STT</th><th>MSNV</th><th>HỌ TÊN</th><th>TRẠNG THÁI</th><th>VỊ TRÍ</th><th>TỔ</th><th>CẤP TRÊN</th><th>NGÀY NHẬN VIỆC</th><th>TÊN MÁY</th><th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tkEmployeeList"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: BẢNG ĐẨY DỮ LIỆU CÔNG LỖI -->
+                <div style="margin-bottom: 30px;">
+                    <h4 style="color: #db4437; margin-bottom: 15px;">⚠️ ĐẨY DỮ LIỆU CHẤM CÔNG LỖI (ĐỐI CHIẾU NHÂN VIÊN)</h4>
+                    <div class="toolbar">
+                        <button onclick="downloadErrorTemplate()" class="btn-green">📥 Tải file mẫu lỗi Excel</button>
+                        <input type="file" id="uploadErrorFile" accept=".xlsx, .xls" style="display: none;" onchange="uploadErrorExcel()">
+                        <button onclick="document.getElementById('uploadErrorFile').click()" class="btn-orange">📤 Đẩy file lỗi Excel</button>
+                        <button onclick="clearAllErrors()" class="btn-red">🗑️ Xóa toàn bộ lỗi</button>
+                    </div>
+                    <div style="overflow-x: auto; max-height: 40vh;">
+                        <table>
+                            <thead>
+                                <tr style="background: #db4437; color: white;">
+                                    <th>STT</th><th>MSNV</th><th>Ngày xảy ra lỗi</th><th>Nội dung lỗi công</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tkErrorList"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- KHÔI PHỤC THÀNH CÔNG TAB 3: THỐNG KÊ NGHỈ PHÉP -->
+                <div style="margin-bottom: 30px;">
+                    <h4 style="color: #1a73e8; margin-bottom: 15px;">📅 THỐNG KÊ NGHỈ PHÉP THÀNH VIÊN</h4>
+                    <button onclick="exportLeaveExcel()" class="btn-green" style="margin-bottom: 10px;">📎 Xuất Excel nghỉ phép</button>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr style="background: #0f9d58; color: white;">
+                                    <th>ID nhân sự (MSNV)</th><th>Loại nghỉ phép</th><th>Giờ bắt đầu</th><th>Giờ kết thúc</th><th>Ghi chú 1</th><th>Ghi chú 2</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tkLeaveList"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- KHÔI PHỤC THÀNH CÔNG TAB 4: THỐNG KÊ BÙ THẺ -->
+                <div>
+                    <h4 style="color: #1a73e8; margin-bottom: 15px;">🔄 THỐNG KÊ BÙ THẺ THÀNH VIÊN</h4>
+                    <button onclick="exportCompensatoryExcel()" class="btn-orange" style="margin-bottom: 10px;">📎 Xuất Excel bù thẻ</button>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr style="background: #ff6d00; color: white;">
+                                    <th>ID nhân sự (MSNV)</th><th>Tên</th><th>Họ</th><th>Thời gian chấm</th><th>Ghi chú</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tkCompensatoryList"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+         
+
+     <!-- ADMIN PANEL -->
+        <div id="adminPanel" class="panel">
+            
+            <!-- ĐÃ NÂNG CẤP: KHU VỰC THỐNG KÊ LÀM NỔI BẬT SIÊU ĐẸP ĐỒNG BỘ HỆ THỐNG -->
+            <div class="stats-highlight-container" style="margin-bottom: 25px;">
+                <div class="stat-box-highlight orange-theme" style="background:white; border-radius:16px; padding:20px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,0.06); border:1px solid rgba(0,0,0,0.04); position:relative; overflow:hidden;">
+                    <div class="count-num" id="statTotalUsers" style="font-size:40px; font-weight:800; color:var(--warning-color);">0</div>
+                    <div class="label-text" style="font-size:14px; font-weight:600; color:#5f6368;">👑 TỔNG TÀI KHOẢN CÁN BỘ</div>
+                </div>
+                <div class="stat-box-highlight green-theme" style="background:white; border-radius:16px; padding:20px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,0.06); border:1px solid rgba(0,0,0,0.04); position:relative; overflow:hidden;">
+                    <div class="count-num" id="statManagers" style="font-size:40px; font-weight:800; color:var(--success-color);">0</div>
+                    <div class="label-text" style="font-size:14px; font-weight:600; color:#5f6368;">👔 QUẢN LÝ PHÒNG BAN (MANAGER)</div>
+                </div>
+                <div class="stat-box-highlight blue-theme" style="background:white; border-radius:16px; padding:20px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,0.06); border:1px solid rgba(0,0,0,0.04); position:relative; overflow:hidden;">
+                    <div class="count-num" id="statTimekeepers" style="font-size:40px; font-weight:800; color:var(--primary-color);">0</div>
+                    <div class="label-text" style="font-size:14px; font-weight:600; color:#5f6368;">⏰ NHÂN VIÊN CHẤM CÔNG (TIMEKEEPER)</div>
+                </div>
+            </div>
+            
+<div style="background: #e6f4ea; padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+    <h4 style="margin-bottom: 15px; color: #0f9d58;">⚙️ QUẢN LÝ DANH SÁCH LOẠI NGHỈ PHÉP</h4>
+    <div style="display: flex; gap: 12px; margin-bottom: 15px;">
+        <input type="text" id="newLeaveCode" placeholder="Mã viết tắt (VD: PN, VR, TS)" style="width: 150px; text-transform: uppercase;">
+        <input type="text" id="newLeaveName" placeholder="Tên loại nghỉ phép (VD: Phép năm, Việc riêng)" style="flex: 1;">
+        <button onclick="addLeaveType()" class="btn-green">➕ Thêm loại phép</button>
+    </div>
+    <div style="overflow-x: auto;">
+        <table style="background: white; width: 100%;">
+            <thead>
+                <tr style="background: #0f9d58; color: white;">
+                    <th style="width: 80px; text-align:center; padding: 10px;">Mã phép</th>
+                    <th style="padding: 10px;">Tên gọi hiển thị</th>
+                    <th style="width: 100px; text-align:center; padding: 10px;">Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="adminLeaveTypeList"></tbody>
+        </table>
+    </div>
+</div>
+            
+            <div class="card">
+                <h3>👑 QUẢN TRỊ TÀI KHOẢN HỆ THỐNG</h3>
+                
+                <div style="background: #e8f0fe; padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+                    <h4 style="margin-bottom: 15px; color: #1a73e8;">➕ TẠO TÀI KHOẢN MỚI</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                        <div><label style="font-size: 12px; color: #666;">MSNV *</label><input type="text" id="accMsnv" placeholder="VD: TK002" style="width: 100%;"></div>
+                        <div><label style="font-size: 12px; color: #666;">Họ tên *</label><input type="text" id="accFullName" placeholder="Họ tên đầy đủ" style="width: 100%;"></div>
+                        <div><label style="font-size: 12px; color: #666;">Vai trò *</label><select id="accRole" style="width: 100%;"><option value="manager">👔 Quản lý</option><option value="timekeeper">⏰ Chấm công</option></select></div>
+                        <div><label style="font-size: 12px; color: #666;">Mật khẩu mặc định</label><input type="text" id="accPassword" value="zaq2026" readonly style="background: #f0f0f0; width: 100%;"></div>
+                    </div>
+                    <button onclick="createAccount()" class="btn-green" style="margin-top: 15px; width: 100%;">✅ TẠO TÀI KHOẢN</button>
+                </div>
+                
+                <div style="overflow-x: auto;">
+                    <table style="width:100%;">
+                        <thead>
+                            <tr style="background: #1a73e8; color: white;">
+                                <th style="text-align:center; padding:10px;">STT</th><th>MSNV</th><th>Họ tên</th><th>Username</th><th>Mật khẩu</th><th>Vai trò</th><th style="text-align:center;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminAccountList"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- ĐÃ KHÔI PHỤC THÀNH CÔNG: CARD ĐỔI MẬT KHẨU CHO ADMIN CHÍNH CHỨC -->
+            <div class="card" style="margin-top: 20px;">
+                <h3>🔑 ĐỔI MẬT KHẨU TÀI KHOẢN ADMIN</h3>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                    <div style="flex: 1;"><label style="font-size: 12px; color: #666;">Mật khẩu hiện tại</label><input type="password" id="adminOldPassword" placeholder="Nhập mật khẩu cũ" style="width: 100%;"></div>
+                    <div style="flex: 1;"><label style="font-size: 12px; color: #666;">Mật khẩu mới</label><input type="password" id="adminNewPassword" placeholder="Nhập mật khẩu mới" style="width: 100%;"></div>
+                    <div style="flex: 1;"><label style="font-size: 12px; color: #666;">Xác nhận mật khẩu</label><input type="password" id="adminConfirmPassword" placeholder="Xác nhận mật khẩu mới" style="width: 100%;"></div>
+                    <div><button onclick="changeAdminPassword()" class="btn-green" style="padding: 10px 25px;">✅ Đổi mật khẩu Admin</button></div>
+                </div>
+                <p id="adminPasswordMsg" style="margin-top: 10px; font-size: 13px;"></p>
+            </div>
+        </div>
+
+    <!-- POPUP CHỌN HÌNH THỨC HIỆN ĐẠI -->
+    <div id="actionChoicePopup" class="popup choice-popup">
+        <h3>⚡ LỰA CHỌN ĐĂNG KÝ HÌNH THỨC</h3>
+        <p style="margin-bottom: 15px; font-size: 14px;">Bạn muốn gửi hình thức đăng ký nào cho ngày <span id="choicePopupDate" style="font-weight:bold; color:#1a73e8;">---</span>?</p>
+        <div class="choice-buttons-grid">
+            <button onclick="selectActionChoice('compensatory')" class="btn-choice btn-orange">
+                <span class="icon">🔄</span>
+                <div class="text-group">
+                    <span class="title">Xin bù quẹt thẻ</span>
+                    <span class="sub">Đăng ký bổ sung khi thiếu vân tay</span>
+                </div>
+            </button>
+            <button onclick="selectActionChoice('leave')" class="btn-choice btn-green">
+                <span class="icon">📅</span>
+                <div class="text-group">
+                    <span class="title">Xin nghỉ phép</span>
+                    <span class="sub">Đăng ký nghỉ phép năm, việc riêng...</span>
+                </div>
+            </button>
+        </div>
+        <div style="margin-top: 20px; text-align: right;">
+            <button class="btn-gray" onclick="closeActionChoicePopup()">❌ Đóng lại</button>
+        </div>
+    </div>
+    
+    <!-- POPUP ĐƠN NGHỈ PHÉP THÔNG MINH THEO CA -->
+     <div id="compensatoryPopup" class="popup" style="width: 450px; border-radius: 16px; padding: 25px;">
+        <h3 style="color: var(--warning-color); border-left: 4px solid var(--warning-color); padding-left: 10px; margin-bottom: 15px;">🔄 Đăng Ký Bù Quẹt Thẻ</h3>
+        
+        <div style="background: #fff3e0; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 14px;">
+            <p style="margin-bottom: 5px;"><strong>Nhân viên:</strong> <span id="popupCompEmployeeName" style="color: #e65100; font-weight: bold;">---</span></p>
+            <p><strong>Ngày xin bù công:</strong> <span id="popupCompDate" style="color: #e65100; font-weight: bold;">---</span></p>
+        </div>
+        
+        <label style="font-size: 12px; color: #666; font-weight: 600; display:block; margin-top:12px;">1. Chọn loại hình quẹt thẻ bị thiếu:</label>
+        <div style="display: flex; gap: 10px; margin-top: 6px;">
+            <label style="flex: 1; border: 1px solid #ccc; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer; font-weight: 500;">
+                <input type="radio" name="compType" value="Thiếu vào" checked style="margin-right: 5px;"> Thiếu Vào
+            </label>
+            <label style="flex: 1; border: 1px solid #ccc; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer; font-weight: 500;">
+                <input type="radio" name="compType" value="Thiếu ra" style="margin-right: 5px;"> Thiếu Ra
+            </label>
+        </div>
+        
+        <label style="font-size: 12px; color: #666; font-weight: 600; display:block; margin-top:15px;">2. Chọn mốc thời gian cần bổ sung vân tay:</label>
+        <input type="time" id="popupCompTime" value="08:00" style="width:100%; padding: 10px; margin-top:6px; border-radius: 8px; border: 1px solid #ccc;">
+        
+        <label style="font-size: 12px; color: #666; font-weight: 600; display:block; margin-top:15px;">3. Lý do giải trình chi tiết:</label>
+        <textarea id="popupCompReason" rows="3" placeholder="Ví dụ: Quên quẹt thẻ đầu ca, đi công tác đột xuất, máy lỗi không nhận vân tay..." style="width:100%; padding: 10px; margin-top:6px; border-radius: 8px; border: 1px solid #ccc; resize: none;"></textarea>
+        
+        <div style="margin-top: 25px; display: flex; gap: 12px;">
+            <button class="btn-orange" onclick="submitCompensatoryRequest()" style="flex: 2; padding: 12px; font-weight: bold; border-radius: 8px;">✅ Gửi yêu cầu bù thẻ</button>
+            <button class="btn-gray" onclick="closeCompensatoryPopup()" style="flex: 1; padding: 12px; border-radius: 8px;">❌ Hủy bỏ</button>
+        </div>
+    </div>
+    <div id="leavePopup" class="popup">
+        <h3>📝 Tạo đơn nghỉ phép</h3>
+        <p><strong>Nhân viên:</strong> <span id="popupEmployeeName"></span></p>
+        <p><strong>Ngày xin nghỉ:</strong> <span id="popupDate"></span></p>
+        
+        <select id="popupLeaveType"></select>
+        
+        <select id="popupShift" onchange="updateShiftTimes()">
+            <option value="1">Ca 1 (06:00 - 14:00)</option>
+            <option value="2">Ca 2 (14:00 - 22:00)</option>
+            <option value="3">Ca 3 (22:00 - 06:00 sáng mai)</option>
+            <option value="custom">Tự chọn thời gian tự do</option>
+        </select>
+        
+        <div style="display: flex; gap: 10px;">
+            <input type="time" id="popupStartTime" oninput="recalculateHours()" style="flex:1; padding: 6px;">
+            <input type="time" id="popupEndTime" oninput="recalculateHours()" style="flex:1; padding: 6px;">
+        </div>
+        
+        <p style="margin: 12px 0; font-size: 14px;"><strong>Thời gian xin nghỉ tính toán:</strong> <span id="popupCalculatedHours" style="color:#1a73e8; font-weight:bold;">8</span> giờ</p>
+        
+        <textarea id="popupReason" rows="2" placeholder="Lý do nghỉ cụ thể..."></textarea>
+        <input type="text" id="popupReplacement" placeholder="Người làm việc thay thế" style="width:100%;">
+        
+        <div style="margin-top:15px">
+            <button class="btn-green" onclick="submitLeaveRequest()">✅ Gửi đơn yêu cầu</button>
+            <button class="btn-gray" onclick="closeLeavePopup()">❌ Hủy bỏ</button>
+        </div>
+    </div>
+
+    <div id="popupOverlay" class="overlay"></div>
+    <script src="script.js"></script>
+</body>
+</html>
